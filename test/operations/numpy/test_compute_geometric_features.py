@@ -103,8 +103,8 @@ class TestComputeGeometricFeatures:
         )
         features = compute_geometric_features(coords, search_radius=1.0, feature_names=feature_names)
 
-        assert features.dtype == np.float64
-        np.testing.assert_array_equal(features, expected_features)
+        assert features.dtype == np.float32
+        np.testing.assert_array_equal(features, expected_features.astype(np.float32))
 
     def test_degenerate_neighborhoods(self):
         coords = np.array([[0, 0, 0], [10, 0, 0], [10, 0, 0], [20, 0, 0], [20, 1, 0], [20, 0, 1]], dtype=np.float64)

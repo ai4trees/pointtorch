@@ -40,7 +40,8 @@ def compute_geometric_features(
             average number of neighbors. Defaults to :code:`20000`.
 
     Returns:
-        The computed features.
+        The computed features. The computation is carried out in double precision. If :code:`coords` is a float32
+        array, the features are returned as float32 array, otherwise as float64 array.
 
     Raises:
         ValueError: If :code:`coords` does not have shape :math:`(N, 3)`, if :code:`search_radius` or
@@ -65,11 +66,14 @@ def compute_geometric_features(
     unsupported_feature_names = [name for name in feature_names if name not in get_args(GeometricFeatureName)]
     if len(unsupported_feature_names) > 0:
         raise ValueError(
-            f"Unsupported feature names: {unsupported_feature_names}. Supported names are {get_args(GeometricFeatureName)}."
+            f"Unsupported feature names: {unsupported_feature_names}. "
+            + f"Supported names are {get_args(GeometricFeatureName)}."
         )
 
+    # the features are computed in double precision but returned in the precision of the input
+    output_dtype = np.float32 if coords.dtype == np.float32 else np.float64
     coords = coords.astype(np.float64, copy=False)
-    features = np.empty((len(coords), len(feature_names)), dtype=np.float64)
+    features = np.empty((len(coords), len(feature_names)), dtype=output_dtype)
 
     if len(coords) == 0:
         return features
