@@ -69,6 +69,23 @@ class TestLasReader:
         assert (point_cloud_df.to_numpy() == read_point_cloud_data.data.to_numpy()).all()
 
     @pytest.mark.parametrize("file_format", ["las", "laz"])
+    @pytest.mark.parametrize("num_points,num_rows", [(0, 1), (2, 0)])
+    def test_read_empty_subset(
+        self, las_reader: LasReader, cache_dir: str, file_format: str, num_points: int, num_rows: int
+    ):
+        las_data = laspy.create(point_format=6)
+        las_data.add_extra_dim(laspy.ExtraBytesParams(name="tree_id", type=np.uint32))
+        las_data.xyz = np.zeros((num_points, 3))
+        file_path = pathlib.Path(cache_dir) / f"tile.{file_format}"
+        las_data.write(file_path)
+
+        result = las_reader.read(file_path, num_rows=num_rows)
+
+        assert result.data.empty
+        assert list(result.data.columns) == ["x", "y", "z", "tree_id"]
+        assert result.data["tree_id"].dtype == np.uint32
+
+    @pytest.mark.parametrize("file_format", ["las", "laz"])
     @pytest.mark.parametrize("use_pathlib", [True, False])
     def test_read_scaled_extra_dimension(
         self, las_reader: LasReader, cache_dir: str, file_format: str, use_pathlib: bool
