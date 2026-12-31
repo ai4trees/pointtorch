@@ -78,7 +78,7 @@ class LasReader(BasePointCloudReader):
             las_header = las_data.header
         else:
             with laspy.open(file_path) as file:
-                las_data = next(iter(file.chunk_iterator(num_rows)))
+                las_data = file.read_points(num_rows)
                 las_header = file.header
 
         data = np.array([las_data.x, las_data.y, las_data.z]).T
